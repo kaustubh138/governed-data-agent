@@ -1,0 +1,21 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Secrets: never commit
+.env
+.env.*
+!.env.example
+
+# Local run logs (summaries go in the README)
+logs/
+
+# Editor settings
+.vscode/
