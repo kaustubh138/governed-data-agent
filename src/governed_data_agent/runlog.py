@@ -1,6 +1,7 @@
 """Append one row per model call to a CSV log."""
 
 import csv
+import json
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -27,19 +28,27 @@ def utc_now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
-def log_call(row: dict, path: Path = LOG_PATH) -> None:
+def log_call(row: dict, path: Path = LOG_PATH, fields: list[str] = FIELDS) -> None:
     """Append `row` to the CSV at `path`, writing the header if the file is new.
 
-    Missing fields are left blank; unknown keys raise KeyError.
+    `fields` is the column list for that file. Missing fields are left blank;
+    unknown keys raise KeyError.
     """
-    unknown = set(row) - set(FIELDS)
+    unknown = set(row) - set(fields)
     if unknown:
         raise KeyError(f"unknown log fields: {sorted(unknown)}")
     row = {"ts_utc": utc_now(), **row}  # callers pass ts_utc taken before the call
     path.parent.mkdir(parents=True, exist_ok=True)
     is_new = not path.exists()
     with path.open("a", newline="") as f:
-        writer = csv.DictWriter(f, fieldnames=FIELDS)
+        writer = csv.DictWriter(f, fieldnames=fields)
         if is_new:
             writer.writeheader()
         writer.writerow(row)
+
+
+def log_json_line(record: dict, path: Path) -> None:
+    """Append `record` as one JSON line, for long text that does not fit a CSV cell."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a") as f:
+        f.write(json.dumps(record, ensure_ascii=False) + "\n")

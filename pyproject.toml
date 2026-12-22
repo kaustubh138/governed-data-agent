@@ -11,8 +11,26 @@ dependencies = [
     "boto3>=1.44.21",
     "openai>=3.66.0",
     "python-dotenv>=1.2.4",
+    "sqlglot>=30.40.0",
 ]
 
 [build-system]
 requires = ["uv_build>=0.13.7,<0.14.0"]
 build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pyright>=1.1.414",
+    "pytest>=9.2.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.pyright]
+include = ["src", "scripts", "tests"]
+extraPaths = ["scripts"]           # the tests import ask and hello_model from scripts/
+pythonVersion = "3.12"
+typeCheckingMode = "standard"
+venvPath = "."
+venv = ".venv"
