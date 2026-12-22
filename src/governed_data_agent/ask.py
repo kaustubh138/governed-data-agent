@@ -2,11 +2,11 @@
 
 Prints the model's reasoning, the answer and every check; logs one row per call
 to logs/ask_calls.csv and the reasoning text to logs/ask_reasoning.jsonl.
+Run it with `gda ask`.
 """
 
 from pathlib import Path
 
-from dotenv import load_dotenv
 
 from governed_data_agent.generator import SqlGenerator
 from governed_data_agent.llm import GroqClient
@@ -92,15 +92,10 @@ def show(question_id: str, result: GenerationResult) -> None:
           f"total={reply.total_latency_s:.2f}s finish={reply.finish_reason}")
 
 
-def main() -> None:
-    load_dotenv()
+def run() -> None:
     generator = build_generator()
     for question_id, question in QUESTIONS:
         started = utc_now()
         result = generator.run(question)
         log_result(result, question_id, generator.client.model_id, started)
         show(question_id, result)
-
-
-if __name__ == "__main__":
-    main()

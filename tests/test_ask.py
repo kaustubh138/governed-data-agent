@@ -1,10 +1,10 @@
-"""scripts/ask.py: the log row and the one-word marks."""
+"""gda ask: the log row and the one-word marks."""
 
 import csv
 
-import ask
 from fakes import model_reply
 
+from governed_data_agent import ask
 from governed_data_agent.records import Answer, CheckResult, GenerationResult
 
 

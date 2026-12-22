@@ -1,17 +1,13 @@
 """Hello-world: three streamed model calls, each timed and logged to logs/calls.csv.
 
 The provider is set by PROVIDER in .env: `bedrock` (Converse API via boto3)
-or `groq` (OpenAI-compatible Chat Completions API).
-
-Usage:
-    uv run python scripts/hello_model.py
+or `groq` (OpenAI-compatible Chat Completions API). Run it with `gda hello`.
 """
 
 import os
 import time
 
 import boto3
-from dotenv import load_dotenv
 from openai import OpenAI
 
 from governed_data_agent.runlog import log_call, utc_now
@@ -140,8 +136,7 @@ def call_once_groq(client, model_id: str, prompt: str) -> dict:
     }
 
 
-def main() -> None:
-    load_dotenv()
+def run() -> None:
     provider = os.environ.get("PROVIDER", "bedrock")
     if provider == "bedrock":
         region = os.environ["AWS_REGION"]
@@ -173,6 +168,3 @@ def _secs(value) -> str:
     """Format a duration in seconds for the summary line; a missing clock prints as '-'."""
     return "-" if value is None else f"{value:.2f}s"
 
-
-if __name__ == "__main__":
-    main()

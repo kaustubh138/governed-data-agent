@@ -14,6 +14,9 @@ dependencies = [
     "sqlglot>=30.40.0",
 ]
 
+[project.scripts]
+gda = "governed_data_agent.cli:main"
+
 [build-system]
 requires = ["uv_build>=0.13.7,<0.14.0"]
 build-backend = "uv_build"
@@ -28,8 +31,7 @@ dev = [
 testpaths = ["tests"]
 
 [tool.pyright]
-include = ["src", "scripts", "tests"]
-extraPaths = ["scripts"]           # the tests import ask and hello_model from scripts/
+include = ["src", "tests"]
 pythonVersion = "3.12"
 typeCheckingMode = "standard"
 venvPath = "."

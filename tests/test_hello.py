@@ -1,10 +1,10 @@
-"""scripts/hello_model.py (the streamed hello-world): both providers, with fake streams."""
+"""gda hello (the streamed hello-world): both providers, with fake streams."""
 
 from types import SimpleNamespace
 
 import pytest
 
-import hello_model
+from governed_data_agent import hello
 
 
 class FakeBedrock:
@@ -28,7 +28,7 @@ BEDROCK_EVENTS = [
 
 
 def test_bedrock_call_reads_events_into_a_row(capsys):
-    row = hello_model.call_once(FakeBedrock(BEDROCK_EVENTS), "model-x", "hi")
+    row = hello.call_once(FakeBedrock(BEDROCK_EVENTS), "model-x", "hi")
     assert capsys.readouterr().out.strip() == "Prefill reads the prompt."
     assert (row["input_tokens"], row["output_tokens"], row["server_latency_ms"]) == (30, 40, 700)
     assert row["stop_reason"] == "end_turn"
@@ -37,7 +37,7 @@ def test_bedrock_call_reads_events_into_a_row(capsys):
 
 def test_bedrock_unknown_event_fails_loudly():
     with pytest.raises(ValueError, match="unexpected event"):
-        hello_model.call_once(FakeBedrock([{"surprise": {}}]), "model-x", "hi")
+        hello.call_once(FakeBedrock([{"surprise": {}}]), "model-x", "hi")
 
 
 def chunk(content=None, finish_reason=None, usage=None):
@@ -60,7 +60,7 @@ def test_groq_call_reads_chunks_into_a_row(capsys):
         chunk(usage={"prompt_tokens": 80, "completion_tokens": 110, "total_time": 0.23,
                      "completion_tokens_details": {"reasoning_tokens": 44}}),
     ]
-    row = hello_model.call_once_groq(FakeGroq(chunks), "openai/gpt-oss-120b", "hi")
+    row = hello.call_once_groq(FakeGroq(chunks), "openai/gpt-oss-120b", "hi")
     assert capsys.readouterr().out.strip() == "Decode writes tokens."
     assert (row["input_tokens"], row["output_tokens"], row["reasoning_tokens"]) == (80, 110, 44)
     assert row["server_latency_ms"] == 230
@@ -69,5 +69,5 @@ def test_groq_call_reads_chunks_into_a_row(capsys):
 
 
 def test_secs_formats_missing_clock_as_dash():
-    assert hello_model._secs(None) == "-"
-    assert hello_model._secs(1.234) == "1.23s"
+    assert hello._secs(None) == "-"
+    assert hello._secs(1.234) == "1.23s"

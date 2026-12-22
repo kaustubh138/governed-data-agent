@@ -12,13 +12,13 @@ Requires [uv](https://docs.astral.sh/uv/) and credentials for one model provider
 
 ```bash
 cp .env.example .env      # set PROVIDER and that provider's credentials; .env is git-ignored
-uv run python scripts/hello_model.py
+uv run gda hello
 ```
 
 Each call is appended to `logs/calls.csv`.
 
 ```bash
-uv run python scripts/ask.py   # question -> SQL smoke test; logs/ask_calls.csv, logs/ask_reasoning.jsonl
+uv run gda ask                 # question -> SQL smoke test; logs/ask_calls.csv, logs/ask_reasoning.jsonl
 uv run pytest                  # tests; no model calls
 ```
 
