@@ -1,0 +1,10 @@
+# Secrets and local state never enter the image.
+.env
+.env.*
+logs/
+.venv
+.git
+.vscode/
+__pycache__/
+.pytest_cache/
+tests/
