@@ -16,8 +16,8 @@ from governed_data_agent.records import CheckResult
 class SqlDialect:
     """The facts about one database that the checks need; the checks themselves stay generic."""
 
-    name: str               # sqlglot dialect name
-    default_schema: str     # the schema a table name without one resolves to
+    name: str  # sqlglot dialect name
+    default_schema: str  # the schema a table name without one resolves to
 
     def fold(self, identifier: object) -> str:
         """A name as this database resolves it (e.g. Postgres lowercases unquoted names)."""
@@ -47,7 +47,7 @@ class ParsesCheck:
 
     name = "parses"
 
-    def __init__(self, dialect: SqlDialect = POSTGRES):
+    def __init__(self, dialect: SqlDialect = POSTGRES) -> None:
         self.dialect = dialect
 
     def check(self, sql: str) -> CheckResult:
@@ -73,7 +73,7 @@ class SafeCheck:
     # Nodes that make a query write, create or lock, wherever they appear in the tree.
     WRITE_NODES = (exp.Insert, exp.Update, exp.Delete, exp.Merge, exp.Into, exp.Lock)
 
-    def __init__(self, allowed_tables: set[str], dialect: SqlDialect = POSTGRES):
+    def __init__(self, allowed_tables: set[str], dialect: SqlDialect = POSTGRES) -> None:
         self.allowed_tables = allowed_tables
         self.dialect = dialect
         self.allowed = {dialect.qualify(table) for table in allowed_tables}
@@ -117,11 +117,11 @@ class SafeCheck:
 class SqlValidator:
     """Runs SQL checks in the order given (cheapest first) and stops at the first failure."""
 
-    def __init__(self, checks: list[SqlCheck]):
+    def __init__(self, checks: list[SqlCheck]) -> None:
         self.checks = list(checks)
 
     def validate(self, sql: str) -> list[CheckResult]:
-        results = []
+        results: list[CheckResult] = []
         for check in self.checks:
             try:
                 result = check.check(sql)

@@ -100,16 +100,16 @@ Modules MUST NOT be called `utils`, `helpers` or `common`. Those names don't des
 class SafeCheck:
     """What the class does, in one line."""
 
-    name = "safe"                                                   # 1. constants
+    name = "safe"  # 1. constants
 
-    def __init__(self, allowed_tables: set[str]) -> None: ...       # 2. construction
+    def __init__(self, allowed_tables: set[str]) -> None: ...  # 2. construction
 
     @classmethod
-    def from_policy(cls, policy: Policy) -> "SafeCheck": ...        # 3. other ways to build it
+    def from_policy(cls, policy: Policy) -> "SafeCheck": ...  # 3. other ways to build it
 
-    def check(self, sql: str) -> CheckResult: ...                   # 4. public methods
+    def check(self, sql: str) -> CheckResult: ...  # 4. public methods
 
-    def _find_writes(self, tree: exp.Query) -> list[str]: ...       # 5. private methods
+    def _find_writes(self, tree: exp.Query) -> list[str]: ...  # 5. private methods
 ```
 
 ## Classes and Functions

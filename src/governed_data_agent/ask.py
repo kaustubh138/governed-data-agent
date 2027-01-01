@@ -7,7 +7,6 @@ Run it with `gda ask`.
 
 from pathlib import Path
 
-
 from governed_data_agent.generator import SqlGenerator
 from governed_data_agent.llm import GroqClient
 from governed_data_agent.prompt import ALLOWED_TABLES, PromptBuilder
@@ -19,13 +18,25 @@ CALLS_LOG = Path("logs/ask_calls.csv")
 REASONING_LOG = Path("logs/ask_reasoning.jsonl")
 
 ASK_FIELDS = [
-    "ts_utc", "model_id", "question_id", "question",
-    "input_tokens", "output_tokens", "reasoning_tokens",
-    "total_latency_s", "server_latency_ms", "finish_reason",
-    "key_order",            # order the keys came back in (schema order is not promised)
-    "check_json", "check_schema", "check_parses", "check_safe",
-    "fail_reason",          # name and reason of the first failed check, if any
-    "sql", "cannot_answer", "note",
+    "ts_utc",
+    "model_id",
+    "question_id",
+    "question",
+    "input_tokens",
+    "output_tokens",
+    "reasoning_tokens",
+    "total_latency_s",
+    "server_latency_ms",
+    "finish_reason",
+    "key_order",  # order the keys came back in (schema order is not promised)
+    "check_json",
+    "check_schema",
+    "check_parses",
+    "check_safe",
+    "fail_reason",  # name and reason of the first failed check, if any
+    "sql",
+    "cannot_answer",
+    "note",
 ]
 
 # Hand set for the smoke test: the last two cannot be answered from the schema slice.
@@ -60,16 +71,19 @@ def log_result(result: GenerationResult, question_id: str, model_id: str, starte
         "server_latency_ms": reply.server_latency_ms,
         "finish_reason": reply.finish_reason,
         "key_order": " ".join(answer.key_order) if answer else "",
-        **{f"check_{name}": mark(result.check(name))
-           for name in ("json", "schema", "parses", "safe")},
+        **{
+            f"check_{name}": mark(result.check(name))
+            for name in ("json", "schema", "parses", "safe")
+        },
         "fail_reason": f"{failed.name}: {failed.reason}" if failed else "",
         "sql": answer.sql if answer else "",
         "cannot_answer": answer.cannot_answer if answer else "",
         "note": "smoke test",
     }
     log_call(row, CALLS_LOG, ASK_FIELDS)
-    log_json_line({"ts_utc": started, "question_id": question_id,
-                   "reasoning": reply.reasoning}, REASONING_LOG)
+    log_json_line(
+        {"ts_utc": started, "question_id": question_id, "reasoning": reply.reasoning}, REASONING_LOG
+    )
 
 
 def mark(result: CheckResult | None) -> str:
@@ -88,8 +102,10 @@ def show(question_id: str, result: GenerationResult) -> None:
     print(result.answer if result.answer is not None else reply.content)
     for c in result.checks:
         print(f"{c.name:<7} {mark(c):<4} {c.reason}")
-    print(f"in={reply.input_tokens} out={reply.output_tokens} "
-          f"total={reply.total_latency_s:.2f}s finish={reply.finish_reason}")
+    print(
+        f"in={reply.input_tokens} out={reply.output_tokens} "
+        f"total={reply.total_latency_s:.2f}s finish={reply.finish_reason}"
+    )
 
 
 def run() -> None:

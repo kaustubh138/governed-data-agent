@@ -2,6 +2,8 @@
 
 from typing import Protocol
 
+from governed_data_agent.records import Message
+
 # A hand-written slice shaped like Odoo's project tables. Replaced by the real
 # tables once the database is loaded.
 SCHEMA_SLICE = """\
@@ -11,8 +13,7 @@ project_task(id integer, name varchar, project_id integer -> project_project.id,
 ALLOWED_TABLES = {"project_project", "project_task"}
 
 ROLE = (
-    "You write PostgreSQL queries that answer questions about a company's "
-    "project-management data."
+    "You write PostgreSQL queries that answer questions about a company's project-management data."
 )
 
 RULES = """\
@@ -47,16 +48,16 @@ EXAMPLES = [
 class MessageBuilder(Protocol):
     """Anything that turns one question into the chat messages for one model call."""
 
-    def build(self, question: str) -> list[dict]: ...
+    def build(self, question: str) -> list[Message]: ...
 
 
 class PromptBuilder:
     """Turns one question into the messages for one model call."""
 
-    def __init__(self, schema_slice: str = SCHEMA_SLICE):
+    def __init__(self, schema_slice: str = SCHEMA_SLICE) -> None:
         self.schema_slice = schema_slice
 
-    def build(self, question: str) -> list[dict]:
+    def build(self, question: str) -> list[Message]:
         """Return the chat messages for `question`.
 
         One system message (role, rules with their reasons, the schema slice,

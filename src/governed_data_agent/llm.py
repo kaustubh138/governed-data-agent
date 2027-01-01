@@ -2,13 +2,13 @@
 
 import os
 import time
-from typing import Protocol, cast
+from typing import Any, Protocol, cast
 
 from openai import OpenAI, omit
 from openai.types.chat import ChatCompletionMessageParam
 from openai.types.chat.completion_create_params import ResponseFormat
 
-from governed_data_agent.records import ModelReply
+from governed_data_agent.records import JsonObject, Message, ModelReply
 
 
 class ModelClient(Protocol):
@@ -16,7 +16,9 @@ class ModelClient(Protocol):
 
     model_id: str
 
-    def complete(self, messages: list[dict], response_format: dict | None = None) -> ModelReply:
+    def complete(
+        self, messages: list[Message], response_format: JsonObject | None = None
+    ) -> ModelReply:
         """Send `messages` once, non-streamed, and return the reply."""
         ...
 
@@ -26,8 +28,14 @@ class GroqClient:
 
     BASE_URL = "https://api.groq.com/openai/v1"
 
-    def __init__(self, api_key: str, model_id: str, temperature: float = 0, max_tokens: int = 2048,
-                 client: OpenAI | None = None):
+    def __init__(
+        self,
+        api_key: str,
+        model_id: str,
+        temperature: float = 0,
+        max_tokens: int = 2048,
+        client: OpenAI | None = None,
+    ) -> None:
         """`client` is an already-built OpenAI client; when None, one is made for Groq's API."""
         self.model_id = model_id
         self.temperature = temperature
@@ -39,7 +47,9 @@ class GroqClient:
         """Build from GROQ_API_KEY and GROQ_MODEL_ID (load .env first)."""
         return cls(api_key=os.environ["GROQ_API_KEY"], model_id=os.environ["GROQ_MODEL_ID"])
 
-    def complete(self, messages: list[dict], response_format: dict | None = None) -> ModelReply:
+    def complete(
+        self, messages: list[Message], response_format: JsonObject | None = None
+    ) -> ModelReply:
         # The rest of the project uses plain dicts in the chat format, so it does not depend
         # on one provider's library; the casts mark the one place they become OpenAI's types.
         sdk_messages = cast(list[ChatCompletionMessageParam], messages)
@@ -55,8 +65,9 @@ class GroqClient:
         total_latency_s = time.perf_counter() - t0
 
         choice = response.choices[0]
-        usage = response.usage.model_dump() if response.usage else {}
-        details = usage.get("completion_tokens_details") or {}
+        # Any: the provider adds its own fields (Groq: total_time) to the usage it reports.
+        usage: dict[str, Any] = response.usage.model_dump() if response.usage else {}
+        details: dict[str, Any] = usage.get("completion_tokens_details") or {}
         server_total_s = usage.get("total_time")
         return ModelReply(
             content=choice.message.content,

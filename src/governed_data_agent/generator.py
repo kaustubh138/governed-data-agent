@@ -10,8 +10,13 @@ from governed_data_agent.validate import SqlValidator
 class SqlGenerator:
     """Composes a prompt builder, a model client, the answer parser and a SQL validator."""
 
-    def __init__(self, client: ModelClient, prompt: MessageBuilder, validator: SqlValidator,
-                 parser: AnswerParser | None = None):
+    def __init__(
+        self,
+        client: ModelClient,
+        prompt: MessageBuilder,
+        validator: SqlValidator,
+        parser: AnswerParser | None = None,
+    ) -> None:
         self.client = client
         self.prompt = prompt
         self.validator = validator

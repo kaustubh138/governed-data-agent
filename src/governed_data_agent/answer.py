@@ -1,12 +1,15 @@
 """The answer contract (a strict JSON Schema) and the json and schema checks."""
 
 import json
+from typing import cast
 
-from governed_data_agent.records import Answer, CheckResult, ModelReply
+from governed_data_agent.records import Answer, CheckResult, JsonObject, ModelReply
+
+ANSWER_KEYS = ["sql", "tables", "cannot_answer"]
 
 # Strict mode requires every property in `required` and `additionalProperties: false`;
 # "optional" values are required keys that may be null.
-ANSWER_SCHEMA = {
+ANSWER_SCHEMA: JsonObject = {
     "type": "object",
     "properties": {
         "sql": {
@@ -23,11 +26,11 @@ ANSWER_SCHEMA = {
             "description": "Why the question cannot be answered from the schema, or null.",
         },
     },
-    "required": ["sql", "tables", "cannot_answer"],
+    "required": ANSWER_KEYS,
     "additionalProperties": False,
 }
 
-RESPONSE_FORMAT = {
+RESPONSE_FORMAT: JsonObject = {
     "type": "json_schema",
     "json_schema": {"name": "sql_answer", "strict": True, "schema": ANSWER_SCHEMA},
 }
@@ -64,17 +67,21 @@ class AnswerParser:
         return answer, results
 
     @staticmethod
-    def _schema_problem(data) -> str | None:
+    def _schema_problem(data: object) -> str | None:
         """Describe the first way `data` breaks ANSWER_SCHEMA, or None if it matches."""
         if not isinstance(data, dict):
             return f"expected an object, got {type(data).__name__}"
-        expected = set(ANSWER_SCHEMA["required"])
-        if set(data) != expected:
-            return f"keys {sorted(data)} != {sorted(expected)}"
+        # isinstance cannot see what a dict or list holds; JSON keys are always strings.
+        fields = cast(JsonObject, data)
+        expected = set(ANSWER_KEYS)
+        if set(fields) != expected:
+            return f"keys {sorted(fields)} != {sorted(expected)}"
         for key in ("sql", "cannot_answer"):
-            if data[key] is not None and not isinstance(data[key], str):
-                return f"{key} is {type(data[key]).__name__}, expected string or null"
-        tables = data["tables"]
-        if not isinstance(tables, list) or not all(isinstance(t, str) for t in tables):
+            if fields[key] is not None and not isinstance(fields[key], str):
+                return f"{key} is {type(fields[key]).__name__}, expected string or null"
+        tables = fields["tables"]
+        if not isinstance(tables, list) or not all(
+            isinstance(t, str) for t in cast(list[object], tables)
+        ):
             return "tables is not a list of strings"
         return None

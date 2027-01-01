@@ -23,10 +23,12 @@ In order of priority. When two conflict, the higher one wins, even if a question
 - **Run all tests:** `uv run pytest` (no model calls)
 - **Run one test file:** `uv run pytest tests/test_validate.py`
 - **Run one test:** `uv run pytest tests/test_validate.py::<test_name>`
+- **Format the code:** `uv run ruff format`
+- **Lint:** `uv run ruff check`
 - **Check types:** `uv run pyright`
 - **Ask the sample questions:** `uv run gda ask` (calls the model, and uses up quota)
 
-CI runs the type check and the tests on pushes to `main` and on pull requests.
+CI runs the formatting check, the linter, the type check and the tests on pushes to `main` and on pull requests.
 
 ## Repository structure
 

@@ -2,19 +2,22 @@
 
 from dataclasses import dataclass
 
+type Message = dict[str, str]  # one chat message: {"role": ..., "content": ...}
+type JsonObject = dict[str, object]
+
 
 @dataclass(frozen=True)
 class ModelReply:
     """One model response, before any checking."""
 
-    content: str | None             # the answer text (JSON under structured output)
-    reasoning: str | None           # the model's thinking, when the provider returns it
-    finish_reason: str | None       # "stop" if the model finished; "length" if cut off
+    content: str | None  # the answer text (JSON under structured output)
+    reasoning: str | None  # the model's thinking, when the provider returns it
+    finish_reason: str | None  # "stop" if the model finished; "length" if cut off
     input_tokens: int | None
-    output_tokens: int | None       # includes reasoning tokens
+    output_tokens: int | None  # includes reasoning tokens
     reasoning_tokens: int | None
-    total_latency_s: float          # client clock: request sent -> response received
-    server_latency_ms: int | None   # provider-reported processing time
+    total_latency_s: float  # client clock: request sent -> response received
+    server_latency_ms: int | None  # provider-reported processing time
 
 
 @dataclass(frozen=True)
@@ -31,8 +34,8 @@ class Answer:
 class CheckResult:
     """The verdict of one named check."""
 
-    name: str                       # "json", "schema", "parses", "safe"
-    passed: bool | None             # None: the check is not written yet
+    name: str  # "json", "schema", "parses", "safe"
+    passed: bool | None  # None: the check is not written yet
     reason: str = ""
 
 
@@ -42,7 +45,7 @@ class GenerationResult:
 
     question: str
     reply: ModelReply
-    answer: Answer | None           # None if the json or schema check failed
+    answer: Answer | None  # None if the json or schema check failed
     checks: list[CheckResult]
 
     def check(self, name: str) -> CheckResult | None:
