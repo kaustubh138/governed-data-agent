@@ -19,3 +19,6 @@ logs/
 
 # Editor settings
 .vscode/
+
+# Personal notes for Claude Code
+CLAUDE.local.md
