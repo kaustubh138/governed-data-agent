@@ -1,38 +1,60 @@
 # governed-data-agent
 
-A governed analytics agent for business databases on Postgres. Ask a question in plain English ("which projects are over budget this quarter?"); the agent writes SQL, runs it on a read-only connection, draws a chart and explains the answer. On top of that text-to-SQL spine, each layer adds one capability with its own evals: a semantic layer (metric definitions, glossary, approved joins), a trust layer (per-user row scope enforced by Postgres row-level security, column redaction, SQL checks, audit log, leak tests per role), an MCP package, and routing between a small local model and an API model, with cost and latency measured before and after. It is built and evaluated on Odoo's public demo data.
+Ask a question about your company's database in plain English. The goal is an agent that answers from only the data you are allowed to see, and says when that isn't everything.
 
-**Status:** early. Two pieces so far:
-- A streamed hello-world call to the model API, logged with tokens in and out (including reasoning tokens), time to first event, time to first text, total latency and the provider's server-side latency.
-- Question → SQL in one call (in progress): schema-constrained JSON output (`sql`, `tables`, `cannot_answer`), then checks in order: the reply finished and parses as JSON, it matches the schema, the SQL parses as exactly one statement, and the SQL is read-only on allowed tables.
+**How the demo will behave.** Asha may see only her own hours. She asks, "How many hours did we log last week?" The agent will add up her own hours, and say that the answer covers only hers. Her manager, Meera, will ask the same question and get the whole team's total.
+
+The access rules will be enforced by Postgres itself, not by asking the model to follow them.
+
+## Status
+
+**Early.** The agent turns a question into SQL and checks it. It doesn't connect to a database yet.
+
+| Part | State |
+|---|---|
+| Question to SQL, in a strict answer format | Built |
+| SQL checks: one valid statement, read-only, allowed tables only | Built. A check on which functions may be used is still to come |
+| Access control for each person | Next |
+| Running the query, and a labelled answer | Planned for the demo |
+| Web page and live demo | Planned for the demo |
+| Measured accuracy, charts and a designed web app | Planned after the demo |
+
+The [product specification](docs/spec.md) describes the whole product. The demo will use Odoo's public demo data.
 
 ## Run it locally
 
-Requires [uv](https://docs.astral.sh/uv/) and credentials for one model provider: Amazon Bedrock, or Groq (OpenAI-compatible API).
+Requires [uv](https://docs.astral.sh/uv/), and an API key for Groq.
 
 ```bash
-cp .env.example .env      # set PROVIDER and that provider's credentials; .env is git-ignored
-uv run gda hello
+cp .env.example .env      # set PROVIDER=groq and the Groq key and model; .env is git-ignored
+uv run gda ask            # turns eight sample questions into SQL and checks each one
 ```
 
-Each call is appended to `logs/calls.csv`.
+Each call is logged in `logs/`, with its tokens and timings. `uv run gda hello` is a smaller test of the connection, and also works with Amazon Bedrock.
 
-```bash
-uv run gda ask                 # question -> SQL smoke test; logs/ask_calls.csv, logs/ask_reasoning.jsonl
-uv run pytest                  # tests; no model calls
-```
-
-## How it is built
-
-Python with uv. Models through Amazon Bedrock's Converse API, with Groq's OpenAI-compatible API as an alternative provider during development. Built with AI assistance: the author designs each piece and reviews every line; parts of the code are AI-written.
-
-### Components (question → SQL)
+## Components
 
 | Module | Role |
 |---|---|
-| `records.py` | Data passed between parts: `ModelReply`, `Answer`, `CheckResult`, `GenerationResult` |
-| `llm.py` | `ModelClient` interface; `GroqClient` (Bedrock client to follow) |
-| `prompt.py` | `PromptBuilder`: question → chat messages; the schema slice and allowed tables |
-| `answer.py` | The answer's JSON Schema (strict); `AnswerParser` checks the reply finished, parses, and matches it |
-| `validate.py` | `SqlCheck` interface; `ParsesCheck` (one valid statement), `SafeCheck` (read-only, allowed tables); `SqlValidator` runs them in order |
-| `generator.py` | `SqlGenerator`: prompt → model → parser → validator, one `GenerationResult` per question |
+| `records.py` | The data passed between the other modules |
+| `llm.py` | Talks to the model provider |
+| `prompt.py` | Turns a question into the messages sent to the model |
+| `answer.py` | Defines the answer's format, and checks each reply against it |
+| `validate.py` | Checks the SQL, one class per check |
+| `generator.py` | Puts the steps in order: prompt, model, answer, checks |
+| `cli.py`, `ask.py`, `hello.py` | The `gda` command |
+
+## Development
+
+```bash
+uv run ruff format        # format the code
+uv run ruff check         # lint
+uv run pyright            # check types
+uv run pytest             # run the tests; no model calls
+```
+
+- [Product specification](docs/spec.md): what the product must do
+- [Coding standards](docs/conventions.md): how the code is written
+- [AGENTS.md](AGENTS.md): how AI assistants work on this project
+
+**Built with AI assistance.** Much of the code is written by AI. The author decides the design, and approves every specification and commit. New code that affects safety must also pass a separate AI review, and tests that try to break it.
