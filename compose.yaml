@@ -1,0 +1,18 @@
+name: governed-data-agent
+
+services:
+  db:
+    # Postgres 18.7, pinned so that every machine runs the same build.
+    image: postgres:18@sha256:6ffe8a1f493d046f17c6ba72238347d9b9c63bf90d1dd385ecee394942eaf8bc
+    environment:
+      # Not a secret: the database holds only public demo data, and the port below
+      # is open to this machine alone.
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "127.0.0.1:${GDA_DB_PORT:-5433}:5432"
+    healthcheck:
+      # Over TCP, because the temporary server used during first start has no TCP port.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+      interval: 1s
+      timeout: 3s
+      retries: 60

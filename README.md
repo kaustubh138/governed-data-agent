@@ -32,6 +32,20 @@ uv run gda ask            # turns eight sample questions into SQL and checks eac
 
 Each call is logged in `logs/`, with its tokens and timings. `uv run gda hello` is a smaller test of the connection, and also works with Amazon Bedrock.
 
+## Load the demo data
+
+Requires Docker and `make`.
+
+```bash
+make data         # starts Postgres 18 in a container and loads data/demo.sql
+make test-data    # tests the data, in a separate container
+make data-stop    # stops Postgres and deletes its data
+```
+
+The database is called `demo`, on `127.0.0.1:5433`. If that port is taken, choose another: `GDA_DB_PORT=5434 make data`. Running `make data` again replaces the data.
+
+The data is a small part of Odoo's public demo company, under Odoo's LGPL-3 licence. [data/README.md](data/README.md) states where it came from and what was changed.
+
 ## Components
 
 | Module | Role |
@@ -50,7 +64,7 @@ Each call is logged in `logs/`, with its tokens and timings. `uv run gda hello` 
 uv run ruff format        # format the code
 uv run ruff check         # lint
 uv run pyright            # check types
-uv run pytest             # run the tests; no model calls
+uv run pytest             # run the tests; no model calls and no Docker
 ```
 
 - [Product specification](docs/spec.md): what the product must do

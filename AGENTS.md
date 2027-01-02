@@ -23,12 +23,14 @@ In order of priority. When two conflict, the higher one wins, even if a question
 - **Run all tests:** `uv run pytest` (no model calls)
 - **Run one test file:** `uv run pytest tests/test_validate.py`
 - **Run one test:** `uv run pytest tests/test_validate.py::<test_name>`
+- **Load the demo database:** `make data` (needs Docker; listens on port 5433)
+- **Test the demo data:** `make test-data` (needs Docker; uses its own container)
 - **Format the code:** `uv run ruff format`
 - **Lint:** `uv run ruff check`
 - **Check types:** `uv run pyright`
 - **Ask the sample questions:** `uv run gda ask` (calls the model, and uses up quota)
 
-CI runs the formatting check, the linter, the type check and the tests on pushes to `main` and on pull requests.
+CI runs the formatting check, the linter, the type check and the tests on pushes to `main` and on pull requests. A second job loads and tests the demo data.
 
 ## Repository structure
 
@@ -41,6 +43,7 @@ CI runs the formatting check, the linter, the type check and the tests on pushes
   - `records.py`: the data passed between modules
   - `cli.py`, `ask.py`, `hello.py`, `runlog.py`: the `gda` command and its logs
 - `tests/`: tests, with stand-ins for the model in `fakes.py`
+- `data/`: the demo data, and the scripts that create and load it
 - `docs/spec.md`: what the product must do
 - `docs/specs/`: one page per piece of work
 - `docs/conventions.md`: how code is written
